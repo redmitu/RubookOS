@@ -71,4 +71,5 @@ test: iso
 -include $(OBJECTS:.o=.d)
 
 clean:
-	rm -rf $(BUILD)
+	@mkdir -p $(BUILD)
+	@find $(BUILD) -mindepth 1 -maxdepth 1 ! -name '.gitignore' -exec rm -rf {} +
