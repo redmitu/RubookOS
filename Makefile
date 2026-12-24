@@ -6,7 +6,7 @@ CFLAGS  := -m32 -std=gnu11 -ffreestanding -fno-pie -fno-pic -fno-stack-protector
 ASFLAGS := -m32 -ffreestanding -fno-pie -fno-pic
 LDFLAGS := -m elf_i386 -T linker.ld -nostdlib
 
-VERSION := 0.1.0
+VERSION := 0.1.5
 BUILD   := build
 ISO_ROOT := $(BUILD)/iso
 KERNEL  := $(BUILD)/rubookos.elf
