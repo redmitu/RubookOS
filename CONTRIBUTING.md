@@ -1,30 +1,26 @@
-# Contributing to RubookOS
+# Contributing
 
-## Repository
+> Full guides live in the [RubookOS Wiki](https://github.com/redmitu/RubookOS/wiki): [[Development]], [[Contributing]], [[Roadmap]], [[Visual-Identity]], and [[GitHub-Guide]].
 
-- Upstream: `https://github.com/redmitu/RubookOS` (`origin`, branch `main`)
-- License: GNU GPL v3.0 (`LICENSE`)
-- Ignore rules: GitHub's C `.gitignore` at the root; `build/.gitignore` ignores generated build outputs
+- **Upstream:** https://github.com/redmitu/RubookOS (`origin`, branch `main`)
+- **Wiki (all documentation):** https://github.com/redmitu/RubookOS.wiki.git
+- **License:** GNU GPL v3.0 (`LICENSE`)
 
 ## Mandatory publish policy
 
 **Every time a component is changed, publish the change to GitHub.**
 
-1. Make the change in one logical component (boot, build, headers, arch/i386, a driver, shell, tests, CI, docs, etc.).
-2. Verify locally: `make check && make iso && make test` (CI runs the same checks on every push and PR).
-3. Commit with a clear message describing *what* the component does and what changed, e.g. `Drivers: PS/2 keyboard with scancode set 1 decoding`.
-4. Immediately push to `origin main` so GitHub always reflects the current component state:
+1. Change one logical component (boot, build, headers, arch/i386, a driver, shell, tests, CI, visuals, etc.).
+2. Verify: `make check && make iso && make test`.
+3. Commit with a descriptive message explaining what the component does and what changed.
+4. Push immediately to `origin main` (no force-push, no local backlog of unpublished changes).
 
-```sh
-git commit -m "Component: what changed"
-git push origin main
-```
-
-Do not accumulate unpublished component changes locally, and do not force-push `main`.
+Documentation changes are published to `https://github.com/redmitu/RubookOS.wiki.git` with descriptive messages; keep `Home.md` and `_Sidebar.md` up to date.
 
 ## Ground rules
 
-- RubookOS must remain a genuine from-scratch OS; never substitute Linux, BSD, or another existing OS kernel.
-- Keep the ISO buildable in GitHub Actions and bootable in QEMU and VMware after every milestone.
-- Do not claim unimplemented features; update `docs/ROADMAP.md` honestly.
-- Bundled artwork must be original or properly licensed with attribution recorded in `assets/LICENSES.md`. Pinterest and similar sites are inspiration only, not redistribution permission.
+- Keep RubookOS a genuine from-scratch OS — never substitute Linux, BSD, or another existing kernel.
+- Keep the ISO buildable in GitHub Actions and bootable in QEMU/VMware.
+- Don't claim unimplemented features; update [Wiki Roadmap](https://github.com/redmitu/RubookOS/wiki/Roadmap) honestly.
+- Artwork must be original or properly licensed; see [Wiki Art & Licenses](https://github.com/redmitu/RubookOS/wiki/Art-Licenses).
+- Report security issues privately via [SECURITY.md](SECURITY.md).
