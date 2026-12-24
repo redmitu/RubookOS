@@ -1,0 +1,3 @@
+# Generated build outputs (ELF, ISO, staging tree, object files)
+*
+!.gitignore
