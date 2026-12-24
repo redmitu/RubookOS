@@ -1,0 +1,36 @@
+name: Release ISO
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential gcc-multilib grub-pc-bin grub-common \
+            xorriso mtools qemu-system-x86
+
+      - name: Build and test ISO
+        run: make check && make clean && make iso && make test
+
+      - name: Publish GitHub Release with ISO
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "$(make -s print-iso)" \
+            --title "RubookOS $GITHUB_REF_NAME" \
+            --generate-notes \
+            --notes "Bootable ISO attached. Setup and full documentation: https://github.com/redmitu/RubookOS/wiki"

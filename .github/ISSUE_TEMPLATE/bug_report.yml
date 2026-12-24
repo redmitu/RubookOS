@@ -1,0 +1,68 @@
+name: Bug report
+description: Report a boot, driver, build, or documentation problem in RubookOS
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve RubookOS! Please search existing issues first.
+        For security vulnerabilities, use **Security → Report a vulnerability** instead of a public issue (see [SECURITY.md](../../SECURITY.md)).
+
+  - type: input
+    id: version
+    attributes:
+      label: RubookOS version / commit
+      placeholder: "0.1.5 (commit c82125a) or ISO from Actions run #..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - QEMU (Linux)
+        - QEMU (Windows)
+        - QEMU (macOS)
+        - VMware Workstation / Player (Windows or Linux)
+        - VMware Fusion (macOS)
+        - Hyper-V (Windows)
+        - VirtualBox
+        - Other hypervisor / real hardware
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include exact steps, keystrokes, and expected vs actual behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction command / VM settings
+      description: e.g. `qemu-system-i386 -m 512M -cdrom rubookos-0.1.5.iso -no-reboot`, guest OS, firmware (BIOS/UEFI), RAM.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Serial log / screenshots
+      description: Paste COM1 serial output or attach screenshots from `assets/screenshots` style captures.
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I used BIOS firmware and a 32-bit x86 guest
+          required: true
+        - label: I rebuilt with `make clean && make iso` and ran `make test`
+          required: false

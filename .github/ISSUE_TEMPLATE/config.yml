@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: RubookOS Wiki (documentation hub)
+    url: https://github.com/redmitu/RubookOS/wiki
+    about: Setup, commands, architecture, roadmap, visual identity, and FAQ
+  - name: GitHub Discussions
+    url: https://github.com/redmitu/RubookOS/discussions
+    about: Ideas, questions, and show-and-tell
+  - name: Report a security vulnerability
+    url: https://github.com/redmitu/RubookOS/security/advisories/new
+    about: Private vulnerability reporting — do not disclose publicly

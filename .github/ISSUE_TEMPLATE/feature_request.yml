@@ -1,0 +1,47 @@
+name: Feature request
+description: Suggest a kernel feature, driver, visual asset, or documentation improvement
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [Wiki Roadmap](https://github.com/redmitu/RubookOS/wiki/Roadmap) first — your idea may already be planned!
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Kernel / architecture
+        - Driver (storage, input, audio, graphics, network)
+        - Shell / userspace
+        - Visual identity / artwork
+        - Documentation / wiki
+        - Build / CI / tooling
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to see?
+      description: Describe the feature, why it's useful, and a minimal first milestone.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or references
+      description: Links to specs, OSDev wiki pages, or style inspiration (inspiration only, not unlicensed art).
+
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Ground rules
+      options:
+        - label: This keeps RubookOS a genuine from-scratch OS (no Linux/BSD kernel substitution)
+          required: true
+        - label: Any proposed artwork is original or properly licensed
+          required: true
