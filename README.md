@@ -1,98 +1,112 @@
+<div align="center">
+
+![RubookOS banner](assets/banner.png)
+
 # RubookOS
 
-**RubookOS is an original operating system developed from scratch.** It does not use Linux, BSD, or any other existing OS kernel as its runtime base. Every component in this repository is written specifically for RubookOS.
+**An original operating system built from scratch — no Linux, BSD, or other OS kernel underneath.**
 
-Current release: **RubookOS 0.1.0 — kernel basics** (32-bit i386 foundation, preparing for x86_64).
+[![Build and boot test](https://github.com/redmitu/RubookOS/actions/workflows/build.yml/badge.svg)](https://github.com/redmitu/RubookOS/actions/workflows/build.yml)
+[![Version](https://img.shields.io/badge/version-0.1.5-EE2D5F?style=flat-square)](https://github.com/redmitu/RubookOS/releases)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
+[![Architecture](https://img.shields.io/badge/arch-i386%20%2F%20x86--64%20planned-6C4DF6?style=flat-square)](https://github.com/redmitu/RubookOS/wiki/Roadmap)
+[![Docs: Wiki](https://img.shields.io/badge/docs-Wiki-57FF57?style=flat-square&logo=github)](https://github.com/redmitu/RubookOS/wiki)
+
+![RubookOS logo](assets/logo.png)
+
+</div>
+
+## Overview
+
+RubookOS is a hobby operating system written from the ground up in C and x86 assembly, booted by GRUB 2. The visual identity is inspired by **Ruby and Book (BFDI)** with a Windows 11 Fluent-inspired desktop direction and an original **ruby diamond on a CRT monitor** emblem.
+
+> **All documentation lives in the [RubookOS Wiki](https://github.com/redmitu/RubookOS/wiki)** — setup, commands, architecture, roadmap, visual identity, FAQ, and guides on making the repo shine.
+
+Current release: **0.1.5 — kernel boot foundation + PC speaker alert tones** (32-bit i386, preparing for x86_64).
 
 ## What actually works today
 
-- GRUB 2 Multiboot2 boot from a bootable ISO (VMware Workstation / Player and QEMU)
-- Freestanding C kernel with a small assembly entry point
-- Custom flat 4 GiB GDT loaded before entering C
-- 256-entry IDT with CPU exception handlers (name, vector, error code, EIP)
-- Remapped legacy PIC (IRQs 0x20..0x2F), spurious-IRQ detection, EOI handling
-- PIT timer at 100 Hz with tick counter
-- PS/2 keyboard driver (scancode set 1, Shift/Ctrl/Alt/CapsLock, 256-byte input buffer)
-- VGA text console with scrolling, tab/backspace/CR/LF handling and hardware cursor
-- COM1 serial logging (115200 8N1), mirroring console text for headless capture
-- Minimal built-in command shell: `help`, `version`, `uptime`, `echo`, `clear`, `reboot`, `shutdown`
-- `shutdown` tries QEMU/Bochs/VirtualBox poweroff ports and otherwise halts safely (no reboot loop); `reboot` uses the keyboard controller reset pulse
-- GitHub Actions CI builds the ISO and runs automated QEMU boot and shell tests
+- GRUB 2 Multiboot2 boot from a bootable ISO (VMware Workstation/Player/Fusion, QEMU, real BIOS hardware)
+- Freestanding C kernel with assembly entry point; flat 4 GiB GDT loaded before C
+- 256-entry IDT with CPU exception reporting (name, vector, error code, EIP)
+- Remapped 8259A PIC (IRQs `0x20..0x2F`), spurious-IRQ detection, EOI, per-driver IRQ masks
+- PIT 100 Hz timer, PS/2 keyboard (scancode set 1, Shift/Ctrl/Alt/CapsLock), scrolling VGA text console
+- COM1 serial logging (115200 8N1) mirroring console text for headless capture
+- **PC speaker (`pcspkr`)** on PIT channel 2: 3-note boot chime, error/alert tones, `beep` and `tone <hz> <ms>` commands
+- Built-in shell: `help`, `version`, `uptime`, `echo`, `clear`, `beep`, `tone`, `reboot`, `shutdown`
+- `shutdown` powers off QEMU/Bochs/VirtualBox guests via ISA ports; on VMware/physical hardware it halts safely instead of triple-faulting and rebooting
+- GitHub Actions CI builds the ISO and runs automated QEMU boot + keyboard/shell/shutdown tests
 
-**Not implemented yet:** x86_64 long mode, physical/virtual memory management, kernel heap, processes/threads, syscalls, userspace, storage/filesystems, graphics/framebuffer, window manager, networking, and browser. See [docs/ROADMAP.md](docs/ROADMAP.md).
+**Not implemented yet:** x86_64 long mode, physical/virtual memory management, kernel heap, processes/threads, syscalls, userspace, storage/filesystems, framebuffer graphics, window manager, native app system, networking, and browser. See the [Wiki Roadmap](https://github.com/redmitu/RubookOS/wiki/Roadmap).
 
-## Build dependencies (Debian/Ubuntu build host)
+## Screenshots
+
+Authentic QEMU VGA captures from `scripts/capture-screenshots.py` (0.1.5):
+
+| Boot & driver init | Shell session | PC speaker tones |
+| --- | --- | --- |
+| ![Boot screen](assets/screenshots/boot.png) | ![Shell session](assets/screenshots/shell.png) | ![Tone commands](assets/screenshots/tones.png) |
+
+## Quick start
+
+Download the `rubookos-iso` artifact from the latest green [GitHub Actions run](https://github.com/redmitu/RubookOS/actions), or build it yourself:
 
 ```sh
-sudo apt update
-sudo apt install build-essential gcc-multilib grub-pc-bin grub-common xorriso mtools
-```
-
-Optional, for automated tests: `sudo apt install qemu-system-x86`.
-
-Builds are automated in GitHub Actions (`.github/workflows/build.yml`), which also publishes the ISO as a downloadable artifact. To verify locally:
-
-```sh
+git clone https://github.com/redmitu/RubookOS.git
+cd RubookOS
 make check
-make clean
 make iso
 make test
+qemu-system-i386 -m 512M -cdrom build/rubookos-0.1.5.iso -display gtk
 ```
 
-Output: `build/rubookos-0.1.0.iso`.
+For **Windows, macOS, and Linux** VM setup (VMware, QEMU, Hyper-V, VirtualBox, virt-manager, Bochs), see **[Wiki → Setup](https://github.com/redmitu/RubookOS/wiki/Setup)** (also linked from [SETUP.md](SETUP.md)).
 
-## VMware instructions
+Build dependencies on Debian/Ubuntu: `sudo apt install build-essential gcc-multilib grub-pc-bin grub-common xorriso mtools qemu-system-x86`.
 
-Create a new VM with:
-- Guest OS: **Other Linux 3.x kernel 32-bit** (or generic 32-bit guest)
-- 1 CPU, 512 MB RAM (128 MB minimum)
-- BIOS firmware (UEFI is not supported yet)
-- IDE/SATA virtual CD/DVD attached to `build/rubookos-0.1.0.iso`
-- Optional 8 GB virtual disk (not used yet)
-- NAT networking (not used yet)
+## Documentation hub (Wiki)
 
-From the `rubook:/$` prompt, type `help` for commands. `shutdown` powers off QEMU/Bochs/VirtualBox guests; on VMware, which has no ISA poweroff port yet, it prints a safe-to-power-off message and halts the CPU instead of rebooting. ACPI S5 shutdown is planned with ACPI support.
-
-## Run and test in QEMU
-
-```sh
-make run    # interactive boot, serial on stdio
-make test   # automated boot + keyboard/shell/shutdown tests
-```
-
-`make test` runs `scripts/test-boot.sh` (checks clean boot with no triple fault or exception) and `scripts/test-shell.py` (sends keystrokes via the QEMU monitor and verifies shell output and shutdown).
+| Page | What you'll find |
+| --- | --- |
+| [Home](https://github.com/redmitu/RubookOS/wiki) | Wiki index and quick start |
+| [Setup](https://github.com/redmitu/RubookOS/wiki/Setup) | Windows / macOS / Linux via VMware, QEMU, Hyper-V, VirtualBox, others |
+| [Commands](https://github.com/redmitu/RubookOS/wiki/Commands) | Shell commands and PC speaker alert tones |
+| [Architecture](https://github.com/redmitu/RubookOS/wiki/Architecture) | Boot flow, GDT/IDT, drivers, memory layout |
+| [Roadmap](https://github.com/redmitu/RubookOS/wiki/Roadmap) | Milestones from 0.1.5 to x86_64, userspace, desktop, networking |
+| [Development](https://github.com/redmitu/RubookOS/wiki/Development) | Toolchain, make targets, CI, wiki editing |
+| [Visual Identity](https://github.com/redmitu/RubookOS/wiki/Visual-Identity) | Ruby & Book theme, CRT ruby logo, Fluent-inspired direction |
+| [Art & Licenses](https://github.com/redmitu/RubookOS/wiki/Art-Licenses) | Original/properly licensed artwork rules |
+| [GitHub Guide](https://github.com/redmitu/RubookOS/wiki/GitHub-Guide) | How to make the repo cool: checklist, settings, what to add |
+| [Contributing](https://github.com/redmitu/RubookOS/wiki/Contributing) | Component publish policy and ground rules |
+| [Security](https://github.com/redmitu/RubookOS/wiki/Security) | Supported versions and private vulnerability reporting |
+| [Changelog](https://github.com/redmitu/RubookOS/wiki/Changelog) · [FAQ](https://github.com/redmitu/RubookOS/wiki/FAQ) | Version history and answers |
 
 ## Repository layout
 
 ```text
+assets/                       original logo, banners, and authentic QEMU screenshots
 boot/grub/grub.cfg            GRUB boot menu
-include/                      kernel headers
-kernel/arch/i386/boot.S       Multiboot2 entry, early GDT load, stack
-kernel/arch/i386/gdt_asm.S    GDT descriptors and lgdt/far jump
-kernel/arch/i386/gdt.c        GDT init
-kernel/arch/i386/idt_asm.S    IDT stubs for exceptions/IRQs, halt/reboot primitives
-kernel/arch/i386/idt.c        IDT gate setup
-kernel/arch/i386/interrupts.c exception and IRQ dispatch
-kernel/arch/i386/power.c      shutdown and reboot
-kernel/drivers/console.c      VGA text console
-kernel/drivers/serial.c       COM1 serial driver
-kernel/drivers/pic.c          8259A PIC remap and IRQ control
-kernel/drivers/pit.c          PIT timer
-kernel/drivers/keyboard.c     PS/2 keyboard
+include/                      kernel headers (arch/i386, drivers, lib, core)
+kernel/arch/i386/             boot.S, GDT, IDT, interrupt dispatch, power control
+kernel/drivers/               console, serial, PIC, PIT, pcspkr, PS/2 keyboard
 kernel/lib/string.c           freestanding string/memory helpers
 kernel/shell.c                minimal built-in command shell
 kernel/kernel.c               kernel initialization and idle loop
 linker.ld                     kernel memory layout
-Makefile                      build, check, run, test, clean
-scripts/build-iso.sh          clean ISO build
+Makefile                      check, kernel, iso, run, test, clean
+scripts/generate-art.py       regenerates original logo and banners
+scripts/capture-screenshots.py regenerates QEMU VGA screenshots
 scripts/test-boot.sh          headless boot smoke test
-scripts/test-shell.py         interactive keyboard/shell test
-.github/workflows/build.yml   CI build + QEMU tests
-docs/ROADMAP.md               milestone roadmap and visual identity rules
+scripts/test-shell.py         interactive keyboard/shell/shutdown test
+.github/workflows/            CI build/test and release workflows
+.github/ISSUE_TEMPLATE/       bug report and feature request templates
+SETUP.md / SECURITY.md / CONTRIBUTING.md / CODE_OF_CONDUCT.md   GitHub health files
 ```
 
-## Visual identity and asset rules
+## Visual identity & artwork rules
 
-RubookOS's identity is inspired by **Ruby and Book from Battle for Dream Island (BFDI)**, with a Windows 11 Fluent-inspired desktop aesthetic and custom RubookOS branding. Wallpapers featuring Ruby, Book, and both characters together are planned for the graphical desktop milestone.
+The Ruby & Book (BFDI) theme and Windows 11 Fluent-inspired desktop direction use **original or properly licensed artwork only**. Pinterest and similar sites are for inspiration, **not** redistribution permission; no unlicensed third-party character art or Microsoft assets are bundled. See [Wiki → Art & Licenses](https://github.com/redmitu/RubookOS/wiki/Art-Licenses) and `assets/LICENSES.md`.
 
-Artwork must be original or properly licensed. Pinterest and similar sites may be used for visual inspiration only, **not** as permission to redistribute images. No third-party character art or wallpapers are bundled yet; see [docs/ROADMAP.md](docs/ROADMAP.md).
+## License
+
+Source code: [GNU General Public License v3.0](LICENSE). Artwork rules: [Wiki → Art & Licenses](https://github.com/redmitu/RubookOS/wiki/Art-Licenses).
