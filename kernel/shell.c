@@ -1,6 +1,7 @@
 #include "kernel.h"
 #include "drivers/console.h"
 #include "drivers/keyboard.h"
+#include "drivers/pcspkr.h"
 #include "drivers/pit.h"
 #include "drivers/serial.h"
 #include "arch/i386/cpu.h"
@@ -23,6 +24,21 @@ void shell_init(void) {
     prompt();
 }
 
+static bool parse_uint(const char *s, uint32_t *out) {
+    if (!s || !*s)
+        return false;
+    uint32_t value = 0;
+    while (*s >= '0' && *s <= '9') {
+        if (value > 10000000u)
+            return false;
+        value = value * 10u + (uint32_t)(*s++ - '0');
+    }
+    if (*s != '\0')
+        return false;
+    *out = value;
+    return true;
+}
+
 static void run_command(char *cmd) {
     /* Split off the first whitespace-delimited argument. */
     char *arg = cmd;
@@ -40,10 +56,12 @@ static void run_command(char *cmd) {
         console_write("  uptime    show time since boot\n");
         console_write("  echo      print text\n");
         console_write("  clear     clear the screen\n");
+        console_write("  beep      play a short PC speaker alert\n");
+        console_write("  tone      play a tone: tone <hz> <ms>\n");
         console_write("  reboot    restart the machine\n");
         console_write("  shutdown  power off the machine\n");
     } else if (strcmp(cmd, "version") == 0) {
-        console_write("RubookOS 0.1.0 (i386, custom kernel, GRUB Multiboot2)\n");
+        console_write("RubookOS 0.1.5 (i386, custom kernel, GRUB Multiboot2, pcspkr)\n");
     } else if (strcmp(cmd, "uptime") == 0) {
         uint32_t secs = pit_ticks() / 100u;
         console_write("uptime: ");
@@ -54,17 +72,39 @@ static void run_command(char *cmd) {
         console_write("\n");
     } else if (strcmp(cmd, "clear") == 0) {
         console_clear();
+    } else if (strcmp(cmd, "beep") == 0) {
+        pcspkr_beep();
+    } else if (strcmp(cmd, "tone") == 0) {
+        char *arg2 = arg;
+        while (*arg2 && *arg2 != ' ' && *arg2 != '\t')
+            ++arg2;
+        if (*arg2)
+            *arg2++ = '\0';
+        while (*arg2 == ' ' || *arg2 == '\t')
+            ++arg2;
+        uint32_t hz = 0, ms = 0;
+        if (!parse_uint(arg, &hz) || !parse_uint(arg2, &ms) ||
+            hz < 20 || hz > 20000 || ms == 0 || ms > 2000) {
+            console_write("usage: tone <20..20000 hz> <1..2000 ms>\n");
+            pcspkr_tone(180, 100);
+        } else {
+            pcspkr_tone(hz, ms);
+        }
     } else if (strcmp(cmd, "reboot") == 0) {
+        pcspkr_tone(660, 120);
         console_write("Rebooting RubookOS...\n");
         serial_write("Reboot requested.\n");
         system_reboot();
         console_write("Reboot failed; system halted.\n");
         cpu_halt_forever();
     } else if (strcmp(cmd, "shutdown") == 0) {
+        pcspkr_tone(440, 80);
+        pcspkr_tone(220, 140);
         console_write("Shutting down RubookOS...\n");
         serial_write("Shutdown requested.\n");
         system_shutdown();
     } else if (line_len > 0) {
+        pcspkr_tone(180, 140); /* low error alert */
         console_write("Unknown command: ");
         console_write(cmd);
         console_write(" (type 'help')\n");
