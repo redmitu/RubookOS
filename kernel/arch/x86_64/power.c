@@ -1,4 +1,4 @@
-#include "arch/i386/cpu.h"
+#include "arch/x86_64/cpu.h"
 #include "drivers/console.h"
 #include "drivers/serial.h"
 

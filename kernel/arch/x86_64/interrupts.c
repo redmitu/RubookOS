@@ -1,4 +1,4 @@
-#include "arch/i386/cpu.h"
+#include "arch/x86_64/cpu.h"
 #include "drivers/console.h"
 #include "drivers/pic.h"
 #include "drivers/pit.h"
@@ -6,8 +6,8 @@
 
 static const char hex_chars[] = "0123456789ABCDEF";
 
-static void console_write_hex32(uint32_t value) {
-    for (int shift = 28; shift >= 0; shift -= 4)
+static void console_write_hex64(uint64_t value) {
+    for (int shift = 60; shift >= 0; shift -= 4)
         console_putc(hex_chars[(value >> shift) & 0xF]);
 }
 
@@ -24,26 +24,25 @@ static const char *exception_names[32] = {
 };
 
 void exception_handler(idt_regs_t *regs) {
-    uint32_t vec = regs->vector;
+    uint64_t vec = regs->vector;
     const char *name = (vec < 32) ? exception_names[vec] : "Unknown exception";
 
-    console_set_color(0x0C); /* light red */
+    console_set_color(0x0C);
     console_write("\n[KERNEL EXCEPTION] ");
     console_write(name);
     console_write(" (vector ");
     console_putc(hex_chars[(vec >> 4) & 0xF]);
     console_putc(hex_chars[vec & 0xF]);
     console_write(", error=0x");
-    console_write_hex32(regs->error_code);
-    console_write(") at EIP=0x");
-    console_write_hex32(regs->eip);
+    console_write_hex64(regs->error_code);
+    console_write(") at RIP=0x");
+    console_write_hex64(regs->rip);
     console_write("\nSystem halted.\n");
     console_set_color(0x0F);
     cpu_halt_forever();
 }
 
 static void unhandled_irq(uint8_t irq) {
-    /* Mask an ownerless device so it cannot storm the CPU. */
     pic_mask(irq);
     console_write("[WARN] Unhandled IRQ ");
     console_putc(hex_chars[(irq / 10) % 10]);
@@ -54,7 +53,6 @@ static void unhandled_irq(uint8_t irq) {
 void irq_handler(idt_regs_t *regs) {
     uint8_t irq = (uint8_t)(regs->vector - 32);
 
-    /* A PIC may raise IRQ7/IRQ15 with no in-service bit set (spurious). */
     if (pic_is_spurious(irq))
         return;
 

@@ -9,8 +9,8 @@ import sys
 import tempfile
 import time
 
-ISO = sys.argv[1] if len(sys.argv) > 1 else "build/rubookos-0.1.5.iso"
-QEMU = os.environ.get("QEMU_SYSTEM_I386", "qemu-system-i386")
+ISO = sys.argv[1] if len(sys.argv) > 1 else "build/rubookos-0.2.0.iso"
+QEMU = os.environ.get("QEMU_SYSTEM_X86_64", "qemu-system-x86_64")
 
 if not os.path.isfile(ISO):
     sys.exit(f"ISO not found: {ISO} (run 'make iso' first)")
@@ -99,7 +99,7 @@ try:
     deadline = time.time() + 14
     expected = [
         "shell> help", "Commands:", "play a tone: tone <hz> <ms>",
-        "shell> version", "RubookOS 0.1.5",
+        "shell> version", "RubookOS 0.2.0",
         "shell> echo Ruby and Book", "Ruby and Book",
         "shell> beep", "shell> tone 660 80",
         "shell> uptime", "uptime: ", "seconds (100 Hz PIT)",

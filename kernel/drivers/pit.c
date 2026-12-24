@@ -1,6 +1,6 @@
 #include "drivers/pit.h"
 #include "drivers/pic.h"
-#include "arch/i386/cpu.h"
+#include "arch/x86_64/cpu.h"
 
 #define PIT_CHANNEL0 0x40
 #define PIT_COMMAND  0x43

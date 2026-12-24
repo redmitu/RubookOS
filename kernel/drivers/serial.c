@@ -1,5 +1,5 @@
 #include "drivers/serial.h"
-#include "arch/i386/cpu.h"
+#include "arch/x86_64/cpu.h"
 
 #define COM1 0x3F8
 

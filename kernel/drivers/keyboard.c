@@ -1,6 +1,6 @@
 #include "drivers/keyboard.h"
 #include "drivers/pic.h"
-#include "arch/i386/cpu.h"
+#include "arch/x86_64/cpu.h"
 
 #define KB_CMD    0x64
 #define KB_DATA   0x60

@@ -1,6 +1,6 @@
 #include "drivers/console.h"
 #include "drivers/serial.h"
-#include "arch/i386/cpu.h"
+#include "arch/x86_64/cpu.h"
 #include "lib/string.h"
 
 #define VGA_MEMORY ((volatile uint16_t *)0xB8000)

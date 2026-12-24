@@ -3,8 +3,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-iso=${1:-build/rubookos-0.1.5.iso}
-qemu=${QEMU_SYSTEM_I386:-qemu-system-i386}
+iso=${1:-build/rubookos-0.2.0.iso}
+qemu=${QEMU_SYSTEM_X86_64:-qemu-system-x86_64}
 
 if [ ! -f "$iso" ]; then
     echo "ISO not found: $iso (run 'make iso' first)" >&2

@@ -7,9 +7,9 @@
 **An original operating system built from scratch — no Linux, BSD, or other OS kernel underneath.**
 
 [![Build and boot test](https://github.com/redmitu/RubookOS/actions/workflows/build.yml/badge.svg)](https://github.com/redmitu/RubookOS/actions/workflows/build.yml)
-[![Version](https://img.shields.io/badge/version-0.1.5-EE2D5F?style=flat-square)](https://github.com/redmitu/RubookOS/releases)
+[![Version](https://img.shields.io/badge/version-0.2.0-EE2D5F?style=flat-square)](https://github.com/redmitu/RubookOS/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
-[![Architecture](https://img.shields.io/badge/arch-i386%20%2F%20x86--64%20planned-6C4DF6?style=flat-square)](https://github.com/redmitu/RubookOS/wiki/Roadmap)
+[![Architecture](https://img.shields.io/badge/arch-x86__64-6C4DF6?style=flat-square)](https://github.com/redmitu/RubookOS/wiki/Roadmap)
 [![Docs: Wiki](https://img.shields.io/badge/docs-Wiki-57FF57?style=flat-square&logo=github)](https://github.com/redmitu/RubookOS/wiki)
 
 ![RubookOS logo](assets/logo.png)
@@ -22,22 +22,24 @@ RubookOS is a hobby operating system written from the ground up in C and x86 ass
 
 > **All documentation lives in the [RubookOS Wiki](https://github.com/redmitu/RubookOS/wiki)** — setup, commands, architecture, roadmap, visual identity, FAQ, and guides on making the repo shine.
 
-Current release: **0.1.5 — kernel boot foundation + PC speaker alert tones** (32-bit i386, preparing for x86_64).
+Current release: **0.1.5 — x86_64 long-mode kernel + Live CD shell** (from-scratch, no Linux/BSD).
 
 ## What actually works today
 
-- GRUB 2 Multiboot2 boot from a bootable ISO (VMware Workstation/Player/Fusion, QEMU, real BIOS hardware)
-- Freestanding C kernel with assembly entry point; flat 4 GiB GDT loaded before C
-- 256-entry IDT with CPU exception reporting (name, vector, error code, EIP)
+- **x86_64 long mode**: GRUB Multiboot2 -> 32-bit bootstrap -> PAE paging (identity + higher-half) -> 64-bit GDT/IDT/kernel
+- GRUB 2 Multiboot2 bootable Live CD ISO (QEMU/VMware/real BIOS hardware)
+- Freestanding C kernel (higher-half, `-mcmodel=kernel`, no red zone/SSE) + x86_64 assembly entry
+- 256-entry IDT with CPU exception reporting (name, vector, error code, RIP)
 - Remapped 8259A PIC (IRQs `0x20..0x2F`), spurious-IRQ detection, EOI, per-driver IRQ masks
 - PIT 100 Hz timer, PS/2 keyboard (scancode set 1, Shift/Ctrl/Alt/CapsLock), scrolling VGA text console
 - COM1 serial logging (115200 8N1) mirroring console text for headless capture
-- **PC speaker (`pcspkr`)** on PIT channel 2: 3-note boot chime, error/alert tones, `beep` and `tone <hz> <ms>` commands
-- Built-in shell: `help`, `version`, `uptime`, `echo`, `clear`, `beep`, `tone`, `reboot`, `shutdown`
-- `shutdown` powers off QEMU/Bochs/VirtualBox guests via ISA ports; on VMware/physical hardware it halts safely instead of triple-faulting and rebooting
+- **PC speaker (`pcspkr`)** on PIT channel 2: 3-note boot chime, error/alert tones, `beep` and `tone <hz> <ms>`
+- Built-in shell: `help`, `version`, `uptime`, `echo`, `clear`, `beep`, `tone`, `about`, `install`, `reboot`, `shutdown`
+- `install` command (Live CD): honest installer status + USB write instructions (real disk installer planned when FS/driver land)
+- `shutdown` powers off QEMU/Bochs/VirtualBox guests; on VMware/physical hardware it halts safely
 - GitHub Actions CI builds the ISO and runs automated QEMU boot + keyboard/shell/shutdown tests
 
-**Not implemented yet:** x86_64 long mode, physical/virtual memory management, kernel heap, processes/threads, syscalls, userspace, storage/filesystems, framebuffer graphics, window manager, native app system, networking, and browser. See the [Wiki Roadmap](https://github.com/redmitu/RubookOS/wiki/Roadmap).
+**Not implemented yet:** persistent disk installer, physical/virtual memory manager (beyond boot paging), kernel heap, processes/threads, syscalls, userspace, storage/filesystems, framebuffer GUI/window manager, native app system, networking, and browser. See the [Wiki Roadmap](https://github.com/redmitu/RubookOS/wiki/Roadmap).
 
 ## Screenshots
 
@@ -57,7 +59,7 @@ cd RubookOS
 make check
 make iso
 make test
-qemu-system-i386 -m 512M -cdrom build/rubookos-0.1.5.iso -display gtk
+qemu-system-i386 -m 512M -cdrom build/rubookos-0.2.0.iso -display gtk
 ```
 
 For **Windows, macOS, and Linux** VM setup (VMware, QEMU, Hyper-V, VirtualBox, virt-manager, Bochs), see **[Wiki → Setup](https://github.com/redmitu/RubookOS/wiki/Setup)** (also linked from [SETUP.md](SETUP.md)).

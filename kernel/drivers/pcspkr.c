@@ -1,5 +1,5 @@
 #include "drivers/pcspkr.h"
-#include "arch/i386/cpu.h"
+#include "arch/x86_64/cpu.h"
 
 #define PIT_COMMAND  0x43
 #define PIT_CHANNEL2 0x42
