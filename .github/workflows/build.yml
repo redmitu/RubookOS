@@ -1,0 +1,35 @@
+name: Build and boot test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential gcc-multilib grub-pc-bin grub-common \
+            xorriso mtools qemu-system-x86
+
+      - name: Check toolchain
+        run: make check
+
+      - name: Build ISO
+        run: make clean && make iso
+
+      - name: Boot and shell tests in QEMU
+        run: make test
+
+      - name: Upload bootable ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: rubookos-iso
+          path: build/rubookos-0.1.0.iso
+          if-no-files-found: error
