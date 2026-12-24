@@ -7,6 +7,7 @@
 #include "drivers/pic.h"
 #include "drivers/pit.h"
 #include "drivers/keyboard.h"
+#include "drivers/pcspkr.h"
 
 static void show_banner(void) {
     console_write("  ____  _   _ ____   ___   ___  _  __\n");
@@ -15,8 +16,8 @@ static void show_banner(void) {
     console_write(" |  _ <| |_| | |_) | |_| | |_| | . \\ \n");
     console_write(" |_| \\_\\\\___/|____/ \\___/ \\___/|_|\\_\\\n");
     console_write("\n");
-    console_write("             RubookOS 0.1.0\n");
-    console_write("       Original kernel boot foundation\n\n");
+    console_write("             RubookOS 0.1.5\n");
+    console_write("     Original kernel + PC speaker tones\n\n");
 }
 
 void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_info) {
@@ -26,7 +27,7 @@ void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_info) {
     console_init();
     show_banner();
 
-    serial_write("RubookOS 0.1.0: kernel entered.\n");
+    serial_write("RubookOS 0.1.5: kernel entered.\n");
 
     if (multiboot_magic == 0x36D76289) {
         console_write("[ OK ] GRUB Multiboot2 handoff detected.\n");
@@ -47,6 +48,9 @@ void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_info) {
     pit_init(100);
     console_write("[ OK ] PIT timer (100 Hz, IRQ0).\n");
 
+    pcspkr_init();
+    console_write("[ OK ] PC speaker (PIT channel 2 + alert tones).\n");
+
     keyboard_init();
     console_write("[ OK ] PS/2 keyboard (IRQ1).\n");
 
@@ -57,6 +61,7 @@ void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_info) {
     /* Interrupts are now fully vectored, so hlt sleeps safely until the next
        timer tick or keypress. This replaces the old sti;hlt triple fault. */
     cpu_sti();
+    pcspkr_boot_chime();
     shell_init();
 
     for (;;) {
