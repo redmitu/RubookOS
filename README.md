@@ -12,8 +12,6 @@
 [![Architecture](https://img.shields.io/badge/arch-x86__64-6C4DF6?style=flat-square)](https://github.com/redmitu/RubookOS/wiki/Roadmap)
 [![Docs: Wiki](https://img.shields.io/badge/docs-Wiki-57FF57?style=flat-square&logo=github)](https://github.com/redmitu/RubookOS/wiki)
 
-![RubookOS logo](assets/logo.png)
-
 </div>
 
 ## Overview
