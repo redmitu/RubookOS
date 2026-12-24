@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 
-ISO = sys.argv[1] if len(sys.argv) > 1 else "build/rubookos-0.1.0.iso"
+ISO = sys.argv[1] if len(sys.argv) > 1 else "build/rubookos-0.1.5.iso"
 QEMU = os.environ.get("QEMU_SYSTEM_I386", "qemu-system-i386")
 
 if not os.path.isfile(ISO):
@@ -61,14 +61,15 @@ def monitor_cmd(sock, cmd):
 
 exited = False
 try:
-    # Wait for boot to reach the shell prompt.
+    # Wait until the shell prompt is up (after the boot chime finishes).
     deadline = time.time() + 40
     while time.time() < deadline:
-        if "RubookOS kernel initialization complete" in read_serial():
+        log = read_serial()
+        if "RubookOS kernel initialization complete" in log and "rubook:/$" in log:
             break
         time.sleep(0.2)
     else:
-        die("kernel did not finish initialization")
+        die("kernel did not reach the shell prompt")
 
     mon = None
     for _ in range(40):
@@ -86,25 +87,33 @@ try:
                                 *list("echo"), "spc", "shift-r", "u", "b", "y",
                                 "spc", "a", "n", "d", "spc", "shift-b", "o",
                                 "o", "k", "ret",
+                                *list("beep"), "ret",
+                                *list("tone"), "spc", "6", "6", "0", "spc",
+                                "8", "0", "ret",
                                 *list("uptime"), "ret",
                                 *list("shutdown"), "ret"])
     for key in sequence:
         monitor_cmd(mon, "sendkey " + key)
 
     exited = False
-    deadline = time.time() + 12
+    deadline = time.time() + 14
     expected = [
-        "shell> help", "Commands:",
-        "shell> version", "RubookOS 0.1.0",
+        "shell> help", "Commands:", "play a tone: tone <hz> <ms>",
+        "shell> version", "RubookOS 0.1.5",
         "shell> echo Ruby and Book", "Ruby and Book",
+        "shell> beep", "shell> tone 660 80",
         "shell> uptime", "uptime: ", "seconds (100 Hz PIT)",
         "shell> shutdown", "Shutdown requested.",
     ]
     while time.time() < deadline:
         log = read_serial()
-        reaped, _ = os.waitpid(pid, os.WNOHANG)
-        if reaped:
-            exited = True
+        if not exited:
+            try:
+                reaped, _ = os.waitpid(pid, os.WNOHANG)
+                if reaped:
+                    exited = True
+            except ChildProcessError:
+                exited = True
         if all(line in log for line in expected) and (
             "It is now safe to power off" in log or exited
         ):
