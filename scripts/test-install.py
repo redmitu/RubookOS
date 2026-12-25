@@ -11,7 +11,7 @@ import tempfile
 import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ISO = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "build/rubookos-0.5.0.iso")
+ISO = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "build/rubookos-0.3.0.iso")
 QEMU = os.environ.get("QEMU_SYSTEM_X86_64", "qemu-system-x86_64")
 
 if not os.path.isfile(ISO):

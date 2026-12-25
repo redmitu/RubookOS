@@ -7,7 +7,7 @@ CFLAGS  := -m64 -std=gnu11 -ffreestanding -fno-pie -fno-pic -mcmodel=kernel \
 ASFLAGS := -m64 -ffreestanding -fno-pie -fno-pic
 LDFLAGS := -m elf_x86_64 -T linker.ld -nostdlib
 
-VERSION := 0.5.0
+VERSION := 0.3.0
 BUILD   := build
 ISO_ROOT := $(BUILD)/iso
 KERNEL  := $(BUILD)/rubookos.elf

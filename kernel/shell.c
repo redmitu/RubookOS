@@ -64,7 +64,7 @@ static void run_command(char *cmd) {
         console_write("  reboot    restart the machine\n");
         console_write("  shutdown  power off the machine\n");
     } else if (strcmp(cmd, "version") == 0) {
-        console_write("RubookOS 0.5.0 (x86_64, long mode, custom kernel, GRUB Multiboot2, pcspkr)\n");
+        console_write("RubookOS 0.3.0 (x86_64, long mode, custom kernel, GRUB Multiboot2, pcspkr)\n");
     } else if (strcmp(cmd, "uptime") == 0) {
         uint32_t secs = pit_ticks() / 100u;
         console_write("uptime: ");
@@ -76,7 +76,7 @@ static void run_command(char *cmd) {
     } else if (strcmp(cmd, "clear") == 0) {
         console_clear();
     } else if (strcmp(cmd, "about") == 0) {
-        console_write("RubookOS 0.5.0 (x86_64 long mode, Live CD)\n");
+        console_write("RubookOS 0.3.0 (x86_64 long mode, Live CD)\n");
         console_write("Kernel: custom from-scratch (no Linux/BSD)\n");
         console_write("Boot:   GRUB Multiboot2 -> long mode\n");
         console_write("CPU:    x86_64 (higher-half kernel)\n");

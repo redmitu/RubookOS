@@ -7,7 +7,7 @@
 **An original operating system built from scratch — no Linux, BSD, or other OS kernel underneath.**
 
 [![Build and boot test](https://github.com/redmitu/RubookOS/actions/workflows/build.yml/badge.svg)](https://github.com/redmitu/RubookOS/actions/workflows/build.yml)
-[![Version](https://img.shields.io/badge/version-0.5.0-EE2D5F?style=flat-square)](https://github.com/redmitu/RubookOS/releases)
+[![Version](https://img.shields.io/badge/version-0.3.0-EE2D5F?style=flat-square)](https://github.com/redmitu/RubookOS/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
 [![Architecture](https://img.shields.io/badge/arch-x86__64-6C4DF6?style=flat-square)](https://github.com/redmitu/RubookOS/wiki/Roadmap)
 [![Docs: Wiki](https://img.shields.io/badge/docs-Wiki-57FF57?style=flat-square&logo=github)](https://github.com/redmitu/RubookOS/wiki)
@@ -20,7 +20,7 @@ RubookOS is a hobby operating system written from the ground up in C and x86 ass
 
 > **All documentation lives in the [RubookOS Wiki](https://github.com/redmitu/RubookOS/wiki)** — setup, commands, architecture, roadmap, visual identity, FAQ, and guides on making the repo shine.
 
-Current release: **0.5.0 — x86_64 long-mode kernel + Live CD shell + ATA/FAT12 disk install** (from-scratch, no Linux/BSD).
+Current release: **0.3.0 — x86_64 long-mode kernel + Live CD shell + ATA/FAT12 disk install** (from-scratch, no Linux/BSD).
 
 ## What actually works today
 
@@ -58,7 +58,7 @@ cd RubookOS
 make check
 make iso
 make test
-qemu-system-i386 -m 512M -cdrom build/rubookos-0.5.0.iso -display gtk
+qemu-system-i386 -m 512M -cdrom build/rubookos-0.3.0.iso -display gtk
 ```
 
 For **Windows, macOS, and Linux** VM setup (VMware, QEMU, Hyper-V, VirtualBox, virt-manager, Bochs), see **[Wiki → Setup](https://github.com/redmitu/RubookOS/wiki/Setup)** (also linked from [SETUP.md](SETUP.md)).

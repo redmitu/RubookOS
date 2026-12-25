@@ -17,7 +17,7 @@ static void show_banner(void) {
     console_write(" |  _ <| |_| | |_) | |_| | |_| | . \\ \n");
     console_write(" |_| \\_\\\\___/|____/ \\___/ \\___/|_|\\_\\\n");
     console_write("\n");
-    console_write("             RubookOS 0.5.0\n");
+    console_write("             RubookOS 0.3.0\n");
     console_write("     x86_64 long mode kernel (Live CD)\n\n");
 }
 
@@ -28,7 +28,7 @@ void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_info) {
     console_init();
     show_banner();
 
-    serial_write("RubookOS 0.5.0: kernel entered.\n");
+    serial_write("RubookOS 0.3.0: kernel entered.\n");
 
     if (multiboot_magic == 0x36D76289) {
         console_write("[ OK ] GRUB Multiboot2 handoff detected.\n");

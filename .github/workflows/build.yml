@@ -31,5 +31,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rubookos-iso
-          path: build/rubookos-0.5.0.iso
+          path: build/rubookos-0.3.0.iso
           if-no-files-found: error
