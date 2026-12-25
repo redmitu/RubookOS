@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-iso=${1:-build/rubookos-0.2.0.iso}
+iso=${1:-build/rubookos-0.5.0.iso}
 qemu=${QEMU_SYSTEM_X86_64:-qemu-system-x86_64}
 
 if [ ! -f "$iso" ]; then

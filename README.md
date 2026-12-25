@@ -7,7 +7,7 @@
 **An original operating system built from scratch — no Linux, BSD, or other OS kernel underneath.**
 
 [![Build and boot test](https://github.com/redmitu/RubookOS/actions/workflows/build.yml/badge.svg)](https://github.com/redmitu/RubookOS/actions/workflows/build.yml)
-[![Version](https://img.shields.io/badge/version-0.2.0-EE2D5F?style=flat-square)](https://github.com/redmitu/RubookOS/releases)
+[![Version](https://img.shields.io/badge/version-0.5.0-EE2D5F?style=flat-square)](https://github.com/redmitu/RubookOS/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
 [![Architecture](https://img.shields.io/badge/arch-x86__64-6C4DF6?style=flat-square)](https://github.com/redmitu/RubookOS/wiki/Roadmap)
 [![Docs: Wiki](https://img.shields.io/badge/docs-Wiki-57FF57?style=flat-square&logo=github)](https://github.com/redmitu/RubookOS/wiki)
@@ -20,7 +20,7 @@ RubookOS is a hobby operating system written from the ground up in C and x86 ass
 
 > **All documentation lives in the [RubookOS Wiki](https://github.com/redmitu/RubookOS/wiki)** — setup, commands, architecture, roadmap, visual identity, FAQ, and guides on making the repo shine.
 
-Current release: **0.1.5 — x86_64 long-mode kernel + Live CD shell** (from-scratch, no Linux/BSD).
+Current release: **0.5.0 — x86_64 long-mode kernel + Live CD shell + ATA/FAT12 disk install** (from-scratch, no Linux/BSD).
 
 ## What actually works today
 
@@ -33,11 +33,12 @@ Current release: **0.1.5 — x86_64 long-mode kernel + Live CD shell** (from-scr
 - COM1 serial logging (115200 8N1) mirroring console text for headless capture
 - **PC speaker (`pcspkr`)** on PIT channel 2: 3-note boot chime, error/alert tones, `beep` and `tone <hz> <ms>`
 - Built-in shell: `help`, `version`, `uptime`, `echo`, `clear`, `beep`, `tone`, `about`, `install`, `reboot`, `shutdown`
-- `install` command (Live CD): honest installer status + USB write instructions (real disk installer planned when FS/driver land)
+- ATA block layer (primary master, PIO sector read/write) + FAT12 filesystem (format, file write) on an attached IDE disk
+- `install` command: with an IDE disk attached, formats it as FAT12 and writes the kernel image (payload) as `kernel.elf`; on a machine without a disk it explains that the Live CD must be used
 - `shutdown` powers off QEMU/Bochs/VirtualBox guests; on VMware/physical hardware it halts safely
 - GitHub Actions CI builds the ISO and runs automated QEMU boot + keyboard/shell/shutdown tests
 
-**Not implemented yet:** persistent disk installer, physical/virtual memory manager (beyond boot paging), kernel heap, processes/threads, syscalls, userspace, storage/filesystems, framebuffer GUI/window manager, native app system, networking, and browser. See the [Wiki Roadmap](https://github.com/redmitu/RubookOS/wiki/Roadmap).
+**Not implemented yet:** partition-based install, persistent disk installer via the ISO path, physical/virtual memory manager (beyond boot paging), kernel heap, processes/threads, syscalls, userspace, filesystem read support for userspace, framebuffer GUI/window manager, native app system, networking, and browser. See the [Wiki Roadmap](https://github.com/redmitu/RubookOS/wiki/Roadmap).
 
 ## Screenshots
 
@@ -57,7 +58,7 @@ cd RubookOS
 make check
 make iso
 make test
-qemu-system-i386 -m 512M -cdrom build/rubookos-0.2.0.iso -display gtk
+qemu-system-i386 -m 512M -cdrom build/rubookos-0.5.0.iso -display gtk
 ```
 
 For **Windows, macOS, and Linux** VM setup (VMware, QEMU, Hyper-V, VirtualBox, virt-manager, Bochs), see **[Wiki → Setup](https://github.com/redmitu/RubookOS/wiki/Setup)** (also linked from [SETUP.md](SETUP.md)).

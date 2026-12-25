@@ -8,6 +8,7 @@
 #include "drivers/pit.h"
 #include "drivers/keyboard.h"
 #include "drivers/pcspkr.h"
+#include "drivers/ata.h"
 
 static void show_banner(void) {
     console_write("  ____  _   _ ____   ___   ___  _  __\n");
@@ -16,7 +17,7 @@ static void show_banner(void) {
     console_write(" |  _ <| |_| | |_) | |_| | |_| | . \\ \n");
     console_write(" |_| \\_\\\\___/|____/ \\___/ \\___/|_|\\_\\\n");
     console_write("\n");
-    console_write("             RubookOS 0.2.0\n");
+    console_write("             RubookOS 0.5.0\n");
     console_write("     x86_64 long mode kernel (Live CD)\n\n");
 }
 
@@ -27,7 +28,7 @@ void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_info) {
     console_init();
     show_banner();
 
-    serial_write("RubookOS 0.2.0: kernel entered.\n");
+    serial_write("RubookOS 0.5.0: kernel entered.\n");
 
     if (multiboot_magic == 0x36D76289) {
         console_write("[ OK ] GRUB Multiboot2 handoff detected.\n");
@@ -53,6 +54,9 @@ void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_info) {
 
     keyboard_init();
     console_write("[ OK ] PS/2 keyboard (IRQ1).\n");
+
+    if (ata_disk_present())
+        console_write("[ OK ] ATA disk detected (master).\n");
 
     console_write("[ OK ] VGA text console and COM1 serial logging.\n\n");
     console_write("Type 'help' for commands. No Linux kernel underneath.\n\n");

@@ -7,7 +7,7 @@ CFLAGS  := -m64 -std=gnu11 -ffreestanding -fno-pie -fno-pic -mcmodel=kernel \
 ASFLAGS := -m64 -ffreestanding -fno-pie -fno-pic
 LDFLAGS := -m elf_x86_64 -T linker.ld -nostdlib
 
-VERSION := 0.2.0
+VERSION := 0.5.0
 BUILD   := build
 ISO_ROOT := $(BUILD)/iso
 KERNEL  := $(BUILD)/rubookos.elf
@@ -18,7 +18,7 @@ GRUB_MKRESCUE := $(shell command -v grub-mkrescue 2>/dev/null || \
 
 SOURCES_S := $(sort $(wildcard kernel/arch/x86_64/*.S))
 SOURCES_C := $(sort $(wildcard kernel/*.c kernel/arch/x86_64/*.c \
-                              kernel/drivers/*.c kernel/lib/*.c))
+                              kernel/drivers/*.c kernel/lib/*.c kernel/fs/*.c))
 OBJECTS   := $(patsubst kernel/%.S,$(BUILD)/%.o,$(SOURCES_S)) \
              $(patsubst kernel/%.c,$(BUILD)/%.o,$(SOURCES_C))
 
@@ -47,6 +47,15 @@ kernel: $(KERNEL)
 
 $(KERNEL): $(OBJECTS) linker.ld
 	$(LD) $(LDFLAGS) -o $@ $(OBJECTS)
+	@printf '%b\n' \
+		'\t.section .payload,"a"' \
+		'\t.global payload_begin' \
+		'payload_begin:' \
+		'\t.incbin "$(KERNEL)"' \
+		'\t.global payload_end' \
+		'payload_end:' > $(BUILD)/payload.S
+	$(AS) $(ASFLAGS) -c $(BUILD)/payload.S -o $(BUILD)/payload.o
+	$(LD) $(LDFLAGS) -o $@ $(OBJECTS) $(BUILD)/payload.o
 	@echo "Built $(KERNEL)"
 
 iso: $(KERNEL) boot/grub/grub.cfg
@@ -68,6 +77,7 @@ run: iso
 test: iso
 	./scripts/test-boot.sh $(ISO)
 	./scripts/test-shell.py $(ISO)
+	./scripts/test-install.py $(ISO)
 
 -include $(OBJECTS:.o=.d)
 

@@ -6,6 +6,7 @@
 #include "drivers/serial.h"
 #include "arch/x86_64/cpu.h"
 #include "lib/string.h"
+#include "fs/fs.h"
 
 #define LINE_MAX 128
 
@@ -59,11 +60,11 @@ static void run_command(char *cmd) {
         console_write("  beep      play a short PC speaker alert\n");
         console_write("  tone      play a tone: tone <hz> <ms>\n");
         console_write("  about     show system information\n");
-        console_write("  install   install RubookOS (Live CD installer)\n");
+        console_write("  install   install RubookOS to a disk (FAT12 + kernel.elf)\n");
         console_write("  reboot    restart the machine\n");
         console_write("  shutdown  power off the machine\n");
     } else if (strcmp(cmd, "version") == 0) {
-        console_write("RubookOS 0.2.0 (x86_64, long mode, custom kernel, GRUB Multiboot2, pcspkr)\n");
+        console_write("RubookOS 0.5.0 (x86_64, long mode, custom kernel, GRUB Multiboot2, pcspkr)\n");
     } else if (strcmp(cmd, "uptime") == 0) {
         uint32_t secs = pit_ticks() / 100u;
         console_write("uptime: ");
@@ -75,23 +76,15 @@ static void run_command(char *cmd) {
     } else if (strcmp(cmd, "clear") == 0) {
         console_clear();
     } else if (strcmp(cmd, "about") == 0) {
-        console_write("RubookOS 0.2.0 (x86_64 long mode, Live CD)\n");
+        console_write("RubookOS 0.5.0 (x86_64 long mode, Live CD)\n");
         console_write("Kernel: custom from-scratch (no Linux/BSD)\n");
         console_write("Boot:   GRUB Multiboot2 -> long mode\n");
         console_write("CPU:    x86_64 (higher-half kernel)\n");
         console_write("Drivers: VGA text, COM1 serial, PIC, PIT, PS/2, PC speaker\n");
         console_write("License: GPL-3.0 (free software)\n");
     } else if (strcmp(cmd, "install") == 0) {
-        console_write("RubookOS Live CD installer (0.2.0)\n");
-        console_write("----------------------------------\n");
-        console_write("This ISO is a bootable live environment.\n");
-        console_write("Persistent disk install is not implemented yet (no disk/FS driver).\n\n");
-        console_write("To try RubookOS now:\n");
-        console_write("  - Boot this ISO in QEMU/VMware/VirtualBox (see wiki Setup)\n\n");
-        console_write("To write the live ISO to a USB (on Linux/macOS):\n");
-        console_write("  sudo dd if=rubookos-0.2.0.iso of=/dev/sdX bs=4M status=progress\n");
-        console_write("  (replace /dev/sdX with your USB device)\n\n");
-        console_write("Roadmap: disk driver + filesystem + real installer in a future milestone.\n");
+        if (fs_install() != 0)
+            console_write("Install failed.\n");
     } else if (strcmp(cmd, "beep") == 0) {
         pcspkr_beep();
     } else if (strcmp(cmd, "tone") == 0) {
